@@ -1,62 +1,56 @@
 #include <stdio.h>
 #include "LED_driver.h"
 
+/*DEFINES*/
 
-Status_t LED_driver_init (gpio_num_t pin_number)
+/*MACROS*/
+
+/*VARIABLES*/
+static gpio_num_t	LedGpioNumber = -1;
+static bool 		LEDState = false;
+
+/*FUNCTIONS*/
+
+Status_t LED_Driver_Init_LED  (gpio_num_t pin_number)
 {
-    if (pin_number > GPIO_NUM_MAX || pin_number < GPIO_NUM_NC)
-    {
-        return STATUS_ERROR;
-    }
+	//check if gpio number is not out of bounds
+	if (pin_number > GPIO_NUM_MAX || pin_number < GPIO_NUM_NC)
+	{
+		return STATUS_ERROR;
+	}
 
-    gpio_config_t LED_pin_configs = 
-    {
-        .intr_type      = GPIO_INTR_DISABLE,
-        .mode           = GPIO_MODE_OUTPUT,
-        .pin_bit_mask   = (1ULL << pin_number),
-        .pull_down_en   = GPIO_PULLDOWN_DISABLE,
-        .pull_up_en     = GPIO_PULLUP_DISABLE
-    };
+	//set LED variable to pin
+	LedGpioNumber = pin_number;
 
-    if (gpio_config(&LED_pin_configs) != ESP_OK)
-    {
-        return STATUS_ERROR;
-    }
-
-    return STATUS_OK;
+	//init LED GPIO
+	return BSP_GPIO_init(LedGpioNumber);
 }
 
-Status_t LED_driver_turn_on (gpio_num_t pin_number)
+Status_t LED_Driver_Set_LED (void)
 {
-    if (gpio_set_level(pin_number, 1) != STATUS_OK)
-    {
-        return STATUS_ERROR;
-    }
-
-    return STATUS_OK;
+	LEDState = true;
+	return BSP_GPIO_Set(LedGpioNumber);
 }
 
-Status_t LED_driver_turn_off    (gpio_num_t pin_number)
+Status_t LED_Driver_Reset_LED (void)
 {
-    if (gpio_set_level(pin_number, 0) != STATUS_OK)
-    {
-        return STATUS_ERROR;
-    }
-
-    return STATUS_OK;
+	LEDState = false;
+	return BSP_GPIO_Reset(LedGpioNumber);
 }
 
-Status_t LED_driver_toggle      (gpio_num_t pin_number)
+Status_t LED_Driver_Toggle_LED (void)
 {
-    if (gpio_set_level(pin_number, !gpio_get_level(pin_number)) != STATUS_OK)
-    {
-        return STATUS_ERROR;
-    }
-
-    return STATUS_OK;
+	if (LEDState == true)
+	{
+		LEDState = false;
+		return BSP_GPIO_Set(LedGpioNumber);
+	}
+	
+	LEDState = true;
+	return BSP_GPIO_Reset(LedGpioNumber);
 }
 
-bool LED_driver_get_state   (gpio_num_t pin_number)
+int LED_Driver_Get_State_LED (void)
 {
-    return (bool) gpio_get_level(pin_number);
+	return BSP_Get_GPIO_State(LedGpioNumber);
 }
