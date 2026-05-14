@@ -45,12 +45,12 @@ Status_t LED_Driver_Toggle_LED (void)
 		LEDState = false;
 		return BSP_GPIO_Set(LedGpioNumber);
 	}
-	
+
 	LEDState = true;
 	return BSP_GPIO_Reset(LedGpioNumber);
 }
 
 int LED_Driver_Get_State_LED (void)
 {
-	return BSP_Get_GPIO_State(LedGpioNumber);
+	return LEDState;
 }

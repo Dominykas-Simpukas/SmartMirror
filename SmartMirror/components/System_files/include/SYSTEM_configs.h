@@ -1,0 +1,13 @@
+#ifndef SYSTEM_CONFIGS_H
+#define  SYSTEM_CONFIGS_H
+
+/*INCLUDES*/
+
+/*DEFINES*/
+
+/*MACROS*/
+
+/*VARIABLES*/
+
+
+#endif
