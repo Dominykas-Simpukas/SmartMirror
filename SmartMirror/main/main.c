@@ -29,41 +29,30 @@ static ledc_timer_config_t pwm_clock_config = {
  };
 
 /*FUNCTIONS*/
-void Hard_Fault_Handler();
+
 
 void app_main(void)
 {
     printf("Main is running on %d core\n\r", xPortGetCoreID());
-    
-    if (BSP_PWM_Init(&pwm_clock_config, &pwm_gpio_config) != STATUS_OK)
-    {
-        Hard_Fault_Handler();
-    }
 
-    pwm_channel_params_t pwm_nr1 ={.channel = LEDC_CHANNEL_0, .speed_mode = LEDC_HIGH_SPEED_MODE, .timer = LEDC_TIMER_0};
+    pwm_channel_params_t led_params = {.clock_config = pwm_clock_config, .gpio_config = pwm_gpio_config};
 
     while (500 > xTaskGetTickCount())
     {
         printf("PWM starts in %ld\n\r", xTaskGetTickCount());
     }
 
-    BSP_PWM_Start_Duty(&pwm_nr1, 511);
+    LED_Driver_Init_LED(&led_params);
+    
+    LED_Driver_Switch_To_PWM_Mode();
 
     while(1)
     {
-       
-        BSP_PWM_Start_Duty(&pwm_nr1, 1023);
-        vTaskDelay(pdMS_TO_TICKS(1000));  // 1 second
-        BSP_PWM_Start_Duty(&pwm_nr1, 511);
-        vTaskDelay(pdMS_TO_TICKS(1000));  // 1 second
-    }
-}
-
-void Hard_Fault_Handler()
-{
-    while(1)
-    {
-        printf("ERROR\n\r");
-        vTaskDelay(pdMS_TO_TICKS(1000));  // 1 second
+       LED_Driver_PWM_Set_Duty_Cycle(100);
+       vTaskDelay(pdMS_TO_TICKS(1000));
+       LED_Driver_PWM_Set_Duty_Cycle(50);
+       vTaskDelay(pdMS_TO_TICKS(1000));
+       LED_Driver_PWM_Set_Duty_Cycle(0);
+       vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
